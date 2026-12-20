@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEOFormer cooperative satellite precoding</title>
+<meta name="claude:search" content="Project website for LEOFormer, a research method that plans the beams of several cooperating low-orbit satellites with a graph transformer and unfolded WMMSE layers. Visitors watch a 3D globe, drag satellites and users in a live precoding simulator, and browse interactive charts of the paper's results. Dark cover, light sections, in the style of an academic project page.">
+<meta name="description" content="LEOFormer plans the beams of several cooperating low-orbit satellites from channel statistics, with a graph transformer and unfolded WMMSE layers. Read the paper, get the code and try the simulator in your browser. Powered by JuliaSpace LLC.">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <defs>
+    <linearGradient id="leo-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e3e5ea"/><stop offset="1" stop-color="#a4a9b4"/></linearGradient>
+  </defs>
+  <!-- the LEOFormer mark: three satellite beams meeting at one point on the ground -->
+  <symbol id="leo-mark" viewBox="0 0 100 100">
+    <g style="fill: var(--mark-fill, currentColor)">
+      <circle cx="16" cy="18" r="9"/><circle cx="50" cy="8" r="9"/><circle cx="84" cy="18" r="9"/>
+      <path d="M18 27 L46 86 L54 86 L24 24Z"/><path d="M46 17 L46 86 L54 86 L54 17Z"/><path d="M82 27 L54 86 L46 86 L76 24Z"/>
+      <circle cx="50" cy="90" r="9"/>
+    </g>
+  </symbol>
+</svg>
+<nav class="top" aria-label="Sections">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#leo-mark"/></svg>LEOFormer</a>
+    <div class="links scroll">
+      <a href="#overview" data-label="Overview">Overview</a>
+      <a href="#how" data-label="How it works">How it works</a>
+      <a href="#simulator" data-label="Simulator">Simulator</a>
+      <a href="#results" data-label="Results">Results</a>
+      <a href="#explore" data-label="All results">All results</a>
+      <a href="#paper" data-label="Paper">Paper</a>
+    </div>
+    <a class="pill small" href="paper.html" aria-label="Download paper"><span class="dl-long">Download paper</span><span class="dl-short">PDF</span></a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-3d" aria-hidden="true">
+    <canvas></canvas>
+    <span class="tag tag-you"><span class="long">Copies of your streams arrive in step</span><span class="short">You</span></span>
+    <span class="tag tag-sat">Satellites share one plan over laser links</span>
+  </div>
+  <div class="wrap hero-text">
+    <p class="kicker">Cooperative satellite precoding research</p>
+    <h1 class="wordmark"><svg class="mark" aria-hidden="true"><use href="#leo-mark"/></svg>LEOFormer</h1>
+    <p class="lead">Many satellites, one array, a fraction of the compute.</p>
+    <p class="intro">Several low-orbit satellites above the same users can send coherent copies of each data stream and act as one antenna hundreds of kilometers wide. LEOFormer plans their beams from channel statistics alone. A graph transformer predicts what each satellite's interference costs each user, and a few unfolded optimization layers polish the plan.</p>
+    <div class="cta">
+      <a class="pill" href="#simulator">Try the simulator</a>
+      <a class="more" href="paper.html">Download the paper</a>
+    </div>
+    <a class="pw badge" href="https://www.juliaspace.com" target="_blank" rel="noopener"><span class="jslogo" aria-hidden="true"></span>Powered by <b>JuliaSpace LLC</b></a>
+  </div>
+  <svg class="art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax meet" role="img" aria-labelledby="art-t">
+    <title id="art-t">Three satellites above the Earth's horizon send coloured beams to a cluster of users</title>
+    <defs>
+      <radialGradient id="ge" cx="600" cy="2910" r="2600" gradientUnits="userSpaceOnUse"><stop offset=".9" stop-color="#020b1c"/><stop offset=".975" stop-color="#0a2d63"/><stop offset=".995" stop-color="#1d5fc2"/><stop offset="1" stop-color="#3f86ea"/></radialGradient>
+      <linearGradient id="gb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".7"/><stop offset="1" stop-color="#5aaeff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0b4" stop-opacity=".7"/><stop offset="1" stop-color="#ff9152" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gb3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f5e2" stop-opacity=".7"/><stop offset="1" stop-color="#34dcae" stop-opacity="0"/></linearGradient>
+    </defs>
+    <circle cx="600" cy="2910" r="2600" fill="url(#ge)"/>
+    <g opacity=".85">
+      <path d="M260 120 L520 314 L545 313Z" fill="url(#gb1)"/><path d="M600 70 L590 312 L612 312Z" fill="url(#gb1)"/><path d="M940 130 L670 313 L695 314Z" fill="url(#gb1)"/>
+      <path d="M260 120 L455 316 L478 315Z" fill="url(#gb2)"/><path d="M600 70 L470 315 L492 315Z" fill="url(#gb2)"/>
+      <path d="M600 70 L730 315 L752 316Z" fill="url(#gb3)"/><path d="M940 130 L748 316 L770 317Z" fill="url(#gb3)"/>
+    </g>
+    <path d="M260 120 L600 70 L940 130" fill="none" stroke="#bfdcff" stroke-opacity=".4" stroke-dasharray="3 6"/>
+    <g fill="#e8edf4"><rect x="244" y="110" width="32" height="18" rx="3"/><rect x="584" y="60" width="32" height="18" rx="3"/><rect x="924" y="120" width="32" height="18" rx="3"/></g>
+    <g fill="#2b5fd0"><rect x="200" y="114" width="40" height="10"/><rect x="280" y="114" width="40" height="10"/><rect x="540" y="64" width="40" height="10"/><rect x="620" y="64" width="40" height="10"/><rect x="880" y="124" width="40" height="10"/><rect x="960" y="124" width="40" height="10"/></g>
+    <circle cx="470" cy="315" r="6" fill="#ff9152"/><circle cx="601" cy="312" r="6" fill="#5aaeff"/><circle cx="750" cy="316" r="6" fill="#34dcae"/>
+    <text x="620" y="300" class="al">Copies of your streams arrive in step</text>
+  </svg>
+</header>
+
+<section class="band" id="overview">
+  <div class="wrap">
+    <h2>Close to the best iterative optimizer, at a fifteenth of its cost.</h2>
+    <p class="sub">Results of the letter for six satellites serving 40 users, each user served by three satellites with two streams, averaged over unseen snapshots of a 1,584-satellite shell.</p>
+    <div class="figs">
+      <div class="fig"><strong>15×</strong><span>fewer complex multiplications than stochastic WMMSE needs to reach the same sum rate at 25 dBm per satellite.</span></div>
+      <div class="fig"><strong>0.7%</strong><span>at most below the sum rate of stochastic WMMSE from 5 to 25 dBm, and above it from 30 dBm on, within its 200-iteration budget.</span></div>
+      <div class="fig"><strong>27–39%</strong><span>more sum rate than statistical regularized zero-forcing, at every power from 5 to 45 dBm.</span></div>
+      <div class="fig"><strong>1 model</strong><span>for 16 to 64 users, two to four serving satellites and phase errors up to 1.2 rad². Loads never seen in training stay within 1.5% of stochastic WMMSE.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="idea">
+  <div class="wrap two">
+    <h2>One antenna, hundreds of kilometers wide.</h2>
+    <div class="prose">
+      <p>A dense low-orbit constellation puts several satellites above every user. If they transmit the same stream with matched phases, the copies add up at the user like the elements of one giant array. Each satellite steers a few beams of a fixed Fourier beam network, and a primary satellite plans all of them.</p>
+      <p>The plan has to work from channel statistics: directions, Rician factors and average gains. Instantaneous channels are stale by the time a satellite could use them. The phases of the copies are never perfect either, and signals meant for other users arrive from different satellites with different delays and Doppler shifts.</p>
+      <p>The letter shows that the best plans share a simple structure. Each satellite needs one number per user, the price of its interference at that user, plus one small combiner per link. LEOFormer learns exactly these numbers.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>From statistics to beams, in three steps.</h2>
+    <p class="sub">The pictures come from the simulator below and change with it. <span class="pick" id="pick" role="group" aria-label="Satellite shown"></span></p>
+    <div class="steps">
+      <article class="step">
+        <h3>1. Read the statistics as a graph</h3>
+        <svg id="graph" class="viz sq" role="img" aria-label="Graph of satellites and users with serving links and leakage between users"></svg>
+        <p>Satellites and users are the nodes, every satellite-user pair is a link. Users whose beams leak into each other (orange arcs) pay attention to each other first, through an attention bias learned from that leakage.</p>
+      </article>
+      <article class="step">
+        <h3>2. Price the interference</h3>
+        <svg id="prices" class="viz sq" role="img" aria-label="Interference prices of one satellite toward each user"></svg>
+        <p>The transformer outputs one price per satellite and user. The satellite then builds all its beams from a single matrix inverse. The zero-forcing guess (gray) sets each price from the user's gain and the power alone. The optimized prices (blue) depart from it user by user, and LEOFormer predicts them directly.</p>
+      </article>
+      <article class="step">
+        <h3>3. Polish with unfolded layers</h3>
+        <svg id="refine" class="viz sq" role="img" aria-label="Sum rate over refinement steps"></svg>
+        <p>A few WMMSE steps with learned step sizes refine the plan. Started from the zero-forcing guess, they climb slowly (curve). LEOFormer starts them from the transformer's prediction, which is already near the top.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="simulator">
+  <div class="wrap">
+    <h2>Try it yourself.</h2>
+    <p class="sub">Drag the satellites and the users, change the power and the phase errors, and watch the precoders adapt. Everything runs in your browser with the channel model, precoder map and stochastic WMMSE of the paper, on a smaller array.</p>
+    <div class="sim">
+      <form class="card controls" id="controls" autocomplete="off">
+        <fieldset>
+          <legend>Presets</legend>
+          <div class="chips" id="presets">
+            <button type="button" data-p="paper">Paper-like</button>
+            <button type="button" data-p="crowd">Crowded users</button>
+            <button type="button" data-p="sync">Poor synchronization</button>
+            <button type="button" data-p="high">High power</button>
+            <button type="button" data-p="light">Light load</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Satellites</legend>
+          <div class="seg" id="s-seg" role="radiogroup" aria-label="Number of satellites"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Users</legend>
+          <div class="seg" id="k-seg" role="radiogroup" aria-label="Number of users"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Serving satellites per user</legend>
+          <div class="seg" id="sk-seg" role="radiogroup" aria-label="Serving satellites per user"></div>
+        </fieldset>
+        <fieldset>
+          <legend><label for="pw">Power per satellite</label> <output id="pw-out" for="pw"></output></legend>
+          <input type="range" id="pw" min="5" max="45" step="5" value="25">
+          <div class="scale"><span>Noise-limited</span><span>Interference-limited</span></div>
+        </fieldset>
+        <fieldset>
+          <legend><label for="ph">Phase error variance</label> <output id="ph-out" for="ph"></output></legend>
+          <input type="range" id="ph" min="0" max="1.2" step="0.2" value="0.4">
+          <div class="scale"><span>Perfect sync</span><span>Poor sync</span></div>
+          <p class="hint">Residual phase error of each satellite's copy at the user, in rad².</p>
+        </fieldset>
+        <div class="row">
+          <button type="button" class="pill ghost" id="again">New layout</button>
+          <button type="button" class="pill ghost" id="reset">Reset</button>
+        </div>
+      </form>
+      <div class="card view">
+        <div class="view-head"><h3>Map</h3><span class="muted">Drag a satellite or a user</span></div>
+        <svg id="sky" class="map" role="application" aria-label="Map of the satellites and the users. Focus a satellite or a user and use the arrow keys to move it."></svg>
+        <p class="muted small">Satellites fly 550 km up, each icon sits on the ground point below it. Link width shows how much of a user's signal each serving satellite delivers under stochastic WMMSE. Rings mark 250 km steps from the center.</p>
+      </div>
+      <div class="card view">
+        <div class="view-head"><h3 id="close-title">One user up close</h3><span class="muted" id="close-note">Tap a user on the map</span></div>
+        <svg id="close" class="map" role="img" aria-label="How much of the selected user's signal each serving satellite delivers"></svg>
+        <p class="small" id="close-read"></p>
+      </div>
+    </div>
+
+    <div class="card stats">
+      <div class="view-head"><h3>This snapshot</h3><span class="muted" id="stats-note"></span></div>
+      <div class="bar" id="stats-bar"><i></i></div>
+      <div class="scroll"><table class="tbl" id="stats-tbl">
+        <thead><tr><th>Precoder</th><th class="num">Sum rate</th><th class="num">Weakest user</th><th class="num">Coherence index</th><th class="num">Complex multiplications</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="muted small">Sum rate in bit/s/Hz on one subcarrier, averaged over 64 channel draws with phase errors. The coherence index is the share of each stream that does not come from its strongest satellite, 1 for equal sharing and 0 when one satellite carries everything.</p>
+    </div>
+
+    <div class="card sweep">
+      <div class="view-head"><h3>This layout across power, and how S-WMMSE converges</h3><button type="button" class="pill ghost small2" id="sweep-run">Run the power sweep</button></div>
+      <div class="bar" id="sweep-bar"><i></i></div>
+      <div class="charts">
+        <div class="chart" id="sw-p"><h4>Sum rate versus power</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+        <div class="chart" id="sw-it"><h4>S-WMMSE sum rate per iteration, at this power</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+      </div>
+      <p class="muted small">The simulator uses 12 × 12 elements and 24 beams per satellite instead of 24 × 24 and 64, and up to five satellites and 16 users. The trained LEOFormer network is not run here. It is trained to reach the S-WMMSE result in one pass, and the results below show how close it gets.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap">
+    <h2>LEOFormer is the best learned design at every power.</h2>
+    <p class="sub">Figure 2 of the letter: six satellites, 40 users, phase error variance 0.4 rad², averaged over unseen snapshots with 256 channel draws each.</p>
+    <div class="charts">
+      <div class="chart" id="pp-rate"><h4>Sum rate</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+      <div class="chart" id="pp-gap"><h4>Sum rate relative to stochastic WMMSE</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+    </div>
+    <details class="tv" id="pp-table"><summary>Show the numbers</summary><div class="scroll"></div></details>
+    <div class="notes">
+      <div><h3>Why fixed prices fail</h3><p>Maximum-ratio transmission ignores interference and flattens out. Zero-forcing prices grow with the power and suppress interference that hardly matters while noise dominates. The learned prices grow more slowly and free beams for signal gain.</p></div>
+      <div><h3>Why both halves</h3><p>The transformer alone is already ahead of the GNN baseline. The unfolded layers alone cannot travel far from the zero-forcing start at high power. Together they lead every learned design.</p></div>
+      <div><h3>Against the optimizer</h3><p>Stochastic WMMSE converges ever more slowly as the power grows. Within its 200-iteration budget LEOFormer tracks it up to 25 dBm and pulls ahead above 30 dBm. The S-WMMSE budget tab below shows its convergence.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="explore">
+  <div class="wrap">
+    <h2>Every result, one question at a time.</h2>
+    <p class="sub">All the data behind the letter's figures, as written by the simulation code. Unless a chart says otherwise: six satellites, 40 users, three serving satellites per user, two streams, 25 dBm and 0.4 rad².</p>
+    <div class="qtabs" role="tablist" aria-label="Results">
+      <button type="button" role="tab" id="q-sync" aria-controls="r-sync" aria-selected="true">Phase errors</button>
+      <button type="button" role="tab" id="q-coh" aria-controls="r-coh" aria-selected="false" tabindex="-1">Coherent combining</button>
+      <button type="button" role="tab" id="q-cost" aria-controls="r-cost" aria-selected="false" tabindex="-1">Complexity</button>
+      <button type="button" role="tab" id="q-budget" aria-controls="r-budget" aria-selected="false" tabindex="-1">S-WMMSE budget</button>
+      <button type="button" role="tab" id="q-load" aria-controls="r-load" aria-selected="false" tabindex="-1">Number of users</button>
+    </div>
+
+    <div class="card qpanel" id="r-sync" role="tabpanel" aria-labelledby="q-sync" tabindex="0">
+      <h3 class="qh">Phase errors cost a little rate, and LEOFormer's lead grows with power.</h3>
+      <p class="qp">Phase errors turn the coherent sum of a stream's copies into a sum of powers, which lowers every curve smoothly. The gain over stochastic WMMSE depends far more on the power than on the phase errors, because the optimizer's slow convergence at high power is what LEOFormer beats.</p>
+      <div class="charts">
+        <div class="chart" id="x-sync"><h4>Sum rate versus phase error variance</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+        <div class="chart heat" id="x-gain"><h4>Gain of LEOFormer over S-WMMSE</h4><div class="legend"></div><div class="plot"><svg></svg></div></div>
+      </div>
+      <details class="tv" id="t-sync"><summary>Show the numbers</summary><div class="scroll"></div></details>
+    </div>
+
+    <div class="card qpanel" id="r-coh" role="tabpanel" aria-labelledby="q-coh" tabindex="0" hidden>
+      <h3 class="qh">With worse synchronization, each stream leans on its strongest satellite.</h3>
+      <p class="qp">The coherence index is the share of a stream's gain that does not come from its strongest serving satellite, 1 for equal sharing. Under accurate synchronization the weaker satellites carry more of each stream to add coherent gain. As synchronization degrades, LEOFormer concentrates each stream on one satellite and lets the user's own antennas separate the streams. At high power the index is low even with perfect sync, because separating users is then worth more than array gain.</p>
+      <div class="charts">
+        <div class="chart heat" id="x-chi"><h4>Coherence index of LEOFormer</h4><div class="legend"></div><div class="plot"><svg></svg></div></div>
+        <div class="chart" id="x-chil"><h4>Coherence index versus phase error variance</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+      </div>
+    </div>
+
+    <div class="card qpanel" id="r-cost" role="tabpanel" aria-labelledby="q-cost" tabindex="0" hidden>
+      <h3 class="qh">The rate LEOFormer reaches costs S-WMMSE about fifteen times more.</h3>
+      <p class="qp">Each point is a number of refinement layers (LEOFormer and the unfolded layers alone, 0 to 8) or of iterations (S-WMMSE, up to 200), placed by its complex multiplications per snapshot at 25 dBm. S-WMMSE here already uses the letter's shared-factorization update, which is far cheaper than a standard per-user update with identical iterates. Layers beyond the four LEOFormer was trained with still add a little.</p>
+      <div class="charts one">
+        <div class="chart" id="x-cost"><h4>Sum rate versus complex multiplications</h4><div class="legend"></div><div class="plot"><svg class="tall"></svg><div class="tip" hidden></div></div></div>
+      </div>
+      <details class="tv" id="t-cost"><summary>Show the numbers</summary><div class="scroll"></div></details>
+    </div>
+
+    <div class="card qpanel" id="r-budget" role="tabpanel" aria-labelledby="q-budget" tabindex="0" hidden>
+      <h3 class="qh">S-WMMSE needs most of its budget to catch up.</h3>
+      <p class="qp">The same S-WMMSE run as in the complexity chart, now against its iteration count. It needs about 130 of its 200 iterations to match the four-layer LEOFormer. At higher power it is still climbing when its 200 iterations end. With several times that budget it ends slightly above LEOFormer at 30 dBm and stays below it at 40 dBm.</p>
+      <div class="charts one">
+        <div class="chart" id="x-budget"><h4>S-WMMSE sum rate versus iterations, 25 dBm</h4><div class="legend"></div><div class="plot"><svg class="tall"></svg><div class="tip" hidden></div></div></div>
+      </div>
+    </div>
+
+    <div class="card qpanel" id="r-load" role="tabpanel" aria-labelledby="q-load" tabindex="0" hidden>
+      <h3 class="qh">One model for any number of users, also numbers it never saw.</h3>
+      <p class="qp">The model was trained with 20 to 60 users. The shaded loads lie outside that range. LEOFormer stays ahead of the GNN and of the transformer alone at every load, leads S-WMMSE at light load and stays within a small margin of it at heavy load. Both encoders average over their neighbors, which keeps their inputs stable when the number of users changes.</p>
+      <div class="charts">
+        <div class="chart" id="x-load"><h4>Sum rate versus number of users</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+        <div class="chart" id="x-loadgap"><h4>Sum rate relative to S-WMMSE</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+      </div>
+      <details class="tv" id="t-load"><summary>Show the numbers</summary><div class="scroll"></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="paper">
+  <div class="wrap">
+    <h2>Read the paper, run the code.</h2>
+    <div class="paper">
+      <article class="card pcard">
+        <p class="muted">Manuscript, December 2026</p>
+        <h3 class="ptitle">LEOFormer: Graph Transformer-Empowered Ergodic Beamspace Precoding for Cooperative LEO Satellites</h3>
+        <p>Jalal Jalali and Mostafa Darabi</p>
+        <p class="muted small">Wireless Communication Research Group, JuliaSpace LLC, Chicago</p>
+        <div class="cta left">
+          <a class="pill" href="paper.html">Download the paper (PDF)</a>
+        </div>
+        <details class="abs"><summary>Abstract</summary>
+          <p>Cooperating low Earth orbit (LEO) satellites form a distributed beamspace array whose precoder must rely on statistical channel state information (sCSI) and tolerate phase errors. We show that the stationary points of the ergodic sum-rate problem pair one regularized inverse per satellite, weighted by interference prices, with a low-dimensional combiner per link. We propose LEOFormer, a heterogeneous graph transformer with interference-aware attention followed by unfolded stochastic weighted minimum mean-square error (WMMSE) layers. LEOFormer outperforms learned and statistical benchmarks, rivals stochastic WMMSE at over an order of magnitude lower complexity, and adapts coherent combining to the phase errors.</p>
+        </details>
+      </article>
+      <article class="card pcard">
+        <h3>Get the code</h3>
+        <p>One Python file with the whole study: constellation and channel model, benchmarks, stochastic WMMSE, LEOFormer and the GNN baseline in JAX, unsupervised training, evaluation, complexity counts and the data tables behind every figure.</p>
+        <div class="cta left">
+          <a class="pill" href="assets/leoformer_sim.py" download>Download the code (.py)</a>
+        </div>
+        <div class="code-head"><span class="muted small">Run the simulations</span><button type="button" class="copy" data-copy="cmd">Copy</button></div>
+        <pre id="cmd"><code>pip install numpy jax optax
+python leoformer_sim.py pool 1600 200
+python leoformer_sim.py train --mode gt --L 0 \
+  --steps 1500 --bs 16 --lr 1e-3 --out m_gt_L0.pkl
+python leoformer_sim.py train --mode gt --L 4 \
+  --steps 600 --bs 12 --lr 3e-4 \
+  --init m_gt_L0.pkl --out m_gt_L4.pkl
+python leoformer_sim.py bench psweepA 5,10,15,20,25
+python leoformer_sim.py eval psweep
+python leoformer_sim.py figs ../paper</code></pre>
+        <p class="muted small">The header of the file lists the full pipeline, including the GNN and the unfolded-only baselines and every sweep.</p>
+        <div class="code-head"><span class="muted small">Cite</span><button type="button" class="copy" data-copy="bib">Copy</button></div>
+        <pre id="bib"><code>@misc{jalali2026leoformer,
+  title  = {{LEOFormer}: Graph Transformer-Empowered
+            Ergodic Beamspace Precoding for
+            Cooperative {LEO} Satellites},
+  author = {Jalali, Jalal and Darabi, Mostafa},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+      </article>
+    </div>
+    <h3 class="authors-h">The authors</h3>
+    <div class="authors">
+      <div class="author"><img class="av" src="assets/authors/jalali.jpg" alt="" width="88" height="88" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'av',textContent:'JJ'}))"><b>Jalal Jalali</b><span>JuliaSpace LLC, Chicago, USA</span></div>
+      <div class="author"><img class="av" src="assets/authors/darabi.jpg" alt="" width="88" height="88" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'av',textContent:'MD'}))"><b>Mostafa Darabi</b><span>JuliaSpace LLC, Chicago, USA</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <p><strong class="fbrand"><svg class="mark" aria-hidden="true"><use href="#leo-mark"/></svg>LEOFormer</strong></p>
+      <p class="muted small">The simulator on this page runs entirely in your browser. Nothing you do here is sent anywhere.</p>
+    </div>
+    <p class="pw"><span>LEOFormer © 2026</span><span class="sep" aria-hidden="true">·</span><a class="pwj" href="https://www.juliaspace.com" target="_blank" rel="noopener"><span class="jslogo" aria-hidden="true"></span>Powered by <b>JuliaSpace LLC</b></a></p>
+  </div>
+</footer>
+
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script src="data/results.js"></script>
+<script src="js/app.js"></script>
+<script src="js/results.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/hero3d.js"></script>
+</body>
+</html>
