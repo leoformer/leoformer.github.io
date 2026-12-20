@@ -43,7 +43,8 @@ p { margin: 0 0 1em; }
 .small { font-size: 14px; line-height: 1.45; }
 :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
 pre, .scroll { overflow-x: auto; }
-code { font: 13.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+/* pre too, so a code box's lines are spaced by this line height alone (pre's own default font used to add to it) */
+pre, code { font: 13.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 /* navigation */
 .top { position: sticky; top: 0; z-index: 20; margin-bottom: -52px; background: rgba(0, 0, 0, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); color: #f5f5f7; }
@@ -306,6 +307,11 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--acc); margin:
 .copy { min-height: 36px; min-width: 64px; border-radius: 18px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 14px var(--font); cursor: pointer; }
 pre { background: var(--well); border-radius: 12px; padding: 14px 16px; margin: 8px 0 0; }
 #bib { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* the commands: one block per line with a hanging indent, so on a narrow screen a long command wraps inside the box
+   (indented under its start) instead of running out of it, between word groups only; the copied text is unchanged */
+#cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
+#cmd .l { display: block; padding-left: 2ch; text-indent: -2ch; }
+#cmd .g { white-space: nowrap; }   /* an option and its value (--mode gt) never split, nor --mode itself */
 
 /* footer, loading */
 .foot { background: var(--alt); border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 14px; }

@@ -303,16 +303,16 @@
           <a class="pill" href="assets/leoformer_sim.py" download>Download the code (.py)</a>
         </div>
         <div class="code-head"><span class="muted small">Run the simulations</span><button type="button" class="copy" data-copy="cmd">Copy</button></div>
-        <pre id="cmd"><code>pip install numpy jax optax
-python leoformer_sim.py pool 1600 200
-python leoformer_sim.py train --mode gt --L 0 \
-  --steps 1500 --bs 16 --lr 1e-3 --out m_gt_L0.pkl
-python leoformer_sim.py train --mode gt --L 4 \
-  --steps 600 --bs 12 --lr 3e-4 \
-  --init m_gt_L0.pkl --out m_gt_L4.pkl
-python leoformer_sim.py bench psweepA 5,10,15,20,25
-python leoformer_sim.py eval psweep
-python leoformer_sim.py figs ../paper</code></pre>
+        <pre id="cmd"><code><span class="l">pip install numpy jax optax
+</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">pool 1600 200</span>
+</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">train</span> <span class="g">--mode gt</span> <span class="g">--L 0 \</span>
+</span><span class="l">  <span class="g">--steps 1500</span> <span class="g">--bs 16</span> <span class="g">--lr 1e-3</span> <span class="g">--out m_gt_L0.pkl</span>
+</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">train</span> <span class="g">--mode gt</span> <span class="g">--L 4 \</span>
+</span><span class="l">  <span class="g">--steps 600</span> <span class="g">--bs 12</span> <span class="g">--lr 3e-4 \</span>
+</span><span class="l">  <span class="g">--init m_gt_L0.pkl</span> <span class="g">--out m_gt_L4.pkl</span>
+</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">bench psweepA</span> <span class="g">5,10,15,20,25</span>
+</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">eval psweep</span>
+</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">figs ../paper</span></span></code></pre>
         <p class="muted small">The header of the file lists the full pipeline, including the GNN and the unfolded-only baselines and every sweep.</p>
         <div class="code-head"><span class="muted small">Cite</span><button type="button" class="copy" data-copy="bib">Copy</button></div>
         <pre id="bib"><code>@misc{jalali2026leoformer,
