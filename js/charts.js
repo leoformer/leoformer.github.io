@@ -67,7 +67,7 @@ const Charts = (() => {
     s += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
     s += `<text class="t" x="${((m.l + W - m.r) / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(cfg.x.label || '')}</text>`;
     s += `<text class="t" transform="translate(13 ${((m.t + H - m.b) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle">${esc(cfg.y.label || '')}</text>`;
-    for (const h of cfg.hline || []) s += `<line class="ref" x1="${m.l}" x2="${W - m.r}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}"/>${h.label ? `<text class="t" x="${W - m.r - 4}" y="${(Y(h.y) - 6).toFixed(1)}" text-anchor="end">${esc(h.label)}</text>` : ''}`;
+    for (const h of cfg.hline || []) s += `<line class="ref" x1="${m.l}" x2="${W - m.r}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}"/>${h.label ? `<text class="t" x="${h.left ? m.l + 6 : W - m.r - 4}" y="${(Y(h.y) - 6).toFixed(1)}" text-anchor="${h.left ? 'start' : 'end'}">${esc(h.label)}</text>` : ''}`;
     for (const se of cfg.series) {
       const pts = se.xs.map((x, i) => [x, se.ys[i]]).filter(([x, y]) => fin(x) && fin(y));
       if (!pts.length) continue;
@@ -116,6 +116,7 @@ const Charts = (() => {
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
         const v = c.v(i, j), x = m.l + i * cw, y = H - m.b - (j + 1) * ch, col = c.color(v);
         s += `<rect x="${(x + 1).toFixed(1)}" y="${(y + 1).toFixed(1)}" width="${(cw - 2).toFixed(1)}" height="${(ch - 2).toFixed(1)}" rx="5" style="fill:${col.bg}"/>`;
+        if (c.ring && c.ring(i, j)) s += `<circle cx="${(x + cw / 2).toFixed(1)}" cy="${(y + ch / 2).toFixed(1)}" r="${(Math.min(cw, ch) / 2 - 4).toFixed(1)}" style="fill:none;stroke:${col.fg};stroke-width:1.4;stroke-opacity:0.7"/>`;
         if (cw > 34) s += `<text x="${(x + cw / 2).toFixed(1)}" y="${(y + ch / 2 + 4.5).toFixed(1)}" text-anchor="middle" style="fill:${col.fg};font:600 ${cw > 60 ? 13 : 11.5}px var(--font);font-variant-numeric:tabular-nums">${c.fmt(v)}</text>`;
       }
       c.xs.forEach((v, i) => { s += `<text class="t" x="${(m.l + (i + 0.5) * cw).toFixed(1)}" y="${H - m.b + 18}" text-anchor="middle">${c.xfmt ? c.xfmt(v) : v}</text>`; });

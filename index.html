@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
 <title>LEOFormer cooperative satellite precoding</title>
 <meta name="claude:search" content="Project website for LEOFormer, a research method that plans the beams of several cooperating low-orbit satellites with a graph transformer and unfolded WMMSE layers. Visitors watch a 3D globe, drag satellites and users in a live precoding simulator, and browse interactive charts of the paper's results. Dark cover, light sections, in the style of an academic project page.">
 <meta name="description" content="LEOFormer plans the beams of several cooperating low-orbit satellites from channel statistics, with a graph transformer and unfolded WMMSE layers. Read the paper, get the code and try the simulator in your browser. Powered by JuliaSpace LLC.">
@@ -79,11 +80,11 @@
 
 <section class="band" id="overview">
   <div class="wrap">
-    <h2>Close to the best iterative optimizer, at a fifteenth of its cost.</h2>
+    <h2>The rate of the best iterative optimizer, at a fifteenth of its cost.</h2>
     <p class="sub">Results of the letter for six satellites serving 40 users, each user served by three satellites with two streams, averaged over unseen snapshots of a 1,584-satellite shell.</p>
     <div class="figs">
-      <div class="fig"><strong>15×</strong><span>fewer complex multiplications than stochastic WMMSE needs to reach the same sum rate at 25 dBm per satellite.</span></div>
-      <div class="fig"><strong>0.7%</strong><span>at most below the sum rate of stochastic WMMSE from 5 to 25 dBm, and above it from 30 dBm on, within its 200-iteration budget.</span></div>
+      <div class="fig"><strong>14.7×</strong><span>fewer complex multiplications than stochastic WMMSE needs to reach the same sum rate at 25 dBm per satellite: 129 of its iterations.</span></div>
+      <div class="fig"><strong>61×</strong><span>shorter run time on one CPU core at the same point: 18 ms for LEOFormer against 1.1 s for stochastic WMMSE.</span></div>
       <div class="fig"><strong>27–39%</strong><span>more sum rate than statistical regularized zero-forcing, at every power from 5 to 45 dBm.</span></div>
       <div class="fig"><strong>1 model</strong><span>for 16 to 64 users, two to four serving satellites and phase errors up to 1.2 rad². Loads never seen in training stay within 1.5% of stochastic WMMSE.</span></div>
     </div>
@@ -96,7 +97,7 @@
     <div class="prose">
       <p>A dense low-orbit constellation puts several satellites above every user. If they transmit the same stream with matched phases, the copies add up at the user like the elements of one giant array. Each satellite steers a few beams of a fixed Fourier beam network, and a primary satellite plans all of them.</p>
       <p>The plan has to work from channel statistics: directions, Rician factors and average gains. Instantaneous channels are stale by the time a satellite could use them. The phases of the copies are never perfect either, and signals meant for other users arrive from different satellites with different delays and Doppler shifts.</p>
-      <p>The letter shows that the best plans share a simple structure. Each satellite needs one number per user, the price of its interference at that user, plus one small combiner per link. LEOFormer learns exactly these numbers.</p>
+      <p>The letter shows that, with asynchronous interference, every stationary point with positive power multipliers shares a simple structure. Each satellite needs one number per user, the price of its interference at that user, plus one small combiner per link. The structure also makes stochastic WMMSE far cheaper. LEOFormer predicts effective prices and combiners, and unfolded WMMSE layers refine them.</p>
     </div>
   </div>
 </section>
@@ -185,10 +186,10 @@
       <div class="view-head"><h3>This snapshot</h3><span class="muted" id="stats-note"></span></div>
       <div class="bar" id="stats-bar"><i></i></div>
       <div class="scroll"><table class="tbl" id="stats-tbl">
-        <thead><tr><th>Precoder</th><th class="num">Sum rate</th><th class="num">Weakest user</th><th class="num">Coherence index</th><th class="num">Complex multiplications</th></tr></thead>
+        <thead><tr><th>Precoder</th><th class="num">Sum rate</th><th class="num">Weakest user</th><th class="num">Cross-satellite share η</th><th class="num">Complex multiplications</th></tr></thead>
         <tbody></tbody>
       </table></div>
-      <p class="muted small">Sum rate in bit/s/Hz on one subcarrier, averaged over 64 channel draws with phase errors. The coherence index is the share of each stream that does not come from its strongest satellite, 1 for equal sharing and 0 when one satellite carries everything.</p>
+      <p class="muted small">Sum rate in bit/s/Hz on one subcarrier, averaged over 64 channel draws with phase errors. The cross-satellite share η is the part of a user's mean desired power from cross terms between its serving satellites, averaged over the users, as in the revised letter.</p>
     </div>
 
     <div class="card sweep">
@@ -206,7 +207,7 @@
 <section class="band" id="results">
   <div class="wrap">
     <h2>LEOFormer is the best learned design at every power.</h2>
-    <p class="sub">Figure 2 of the letter: six satellites, 40 users, phase error variance 0.4 rad², averaged over unseen snapshots with 256 channel draws each.</p>
+    <p class="sub">Figure 2 of the letter: six satellites, 40 users, phase error variance 0.4 rad², S-WMMSE with 200 iterations, averaged over unseen snapshots with 256 channel draws each.</p>
     <div class="charts">
       <div class="chart" id="pp-rate"><h4>Sum rate</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
       <div class="chart" id="pp-gap"><h4>Sum rate relative to stochastic WMMSE</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
@@ -214,8 +215,8 @@
     <details class="tv" id="pp-table"><summary>Show the numbers</summary><div class="scroll"></div></details>
     <div class="notes">
       <div><h3>Why fixed prices fail</h3><p>Maximum-ratio transmission ignores interference and flattens out. Zero-forcing prices grow with the power and suppress interference that hardly matters while noise dominates. The learned prices grow more slowly and free beams for signal gain.</p></div>
-      <div><h3>Why both halves</h3><p>The transformer alone is already ahead of the GNN baseline. The unfolded layers alone cannot travel far from the zero-forcing start at high power. Together they lead every learned design.</p></div>
-      <div><h3>Against the optimizer</h3><p>Stochastic WMMSE converges ever more slowly as the power grows. Within its 200-iteration budget LEOFormer tracks it up to 25 dBm and pulls ahead above 30 dBm. The S-WMMSE budget tab below shows its convergence.</p></div>
+      <div><h3>Where the lead comes from</h3><p>The unfolded layers alone cannot travel far from the zero-forcing start at high power. A GNN given the same four layers stays slightly but consistently below LEOFormer, and the leakage bias brings no measurable gain. Most of the lead comes from the unfolded layers, started near a good solution by the encoder.</p></div>
+      <div><h3>Against the optimizer</h3><p>Within its 200-iteration budget S-WMMSE is still climbing at high power, which is why LEOFormer is ahead there. With a far longer budget S-WMMSE ends slightly above LEOFormer. The lead shows how fast LEOFormer reaches a good precoder, not a better solution. The S-WMMSE budget tab below shows the convergence.</p></div>
     </div>
   </div>
 </section>
@@ -233,27 +234,27 @@
     </div>
 
     <div class="card qpanel" id="r-sync" role="tabpanel" aria-labelledby="q-sync" tabindex="0">
-      <h3 class="qh">Phase errors cost a little rate, and LEOFormer's lead grows with power.</h3>
-      <p class="qp">Phase errors turn the coherent sum of a stream's copies into a sum of powers, which lowers every curve smoothly. The gain over stochastic WMMSE depends far more on the power than on the phase errors, because the optimizer's slow convergence at high power is what LEOFormer beats.</p>
+      <h3 class="qh">Phase errors cost a little rate. The gain over a 200-iteration S-WMMSE depends on the power.</h3>
+      <p class="qp">Phase errors turn the coherent sum of a stream's copies into a sum of powers, which lowers every curve smoothly. The gain over stochastic WMMSE with 200 iterations grows with power far more than with the phase errors, because S-WMMSE converges ever more slowly at high power. Cells with a ring are within noise: their paired 95% confidence interval contains zero.</p>
       <div class="charts">
         <div class="chart" id="x-sync"><h4>Sum rate versus phase error variance</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
-        <div class="chart heat" id="x-gain"><h4>Gain of LEOFormer over S-WMMSE</h4><div class="legend"></div><div class="plot"><svg></svg></div></div>
+        <div class="chart heat" id="x-gain"><h4>Gain of LEOFormer over S-WMMSE with 200 iterations</h4><div class="legend"></div><div class="plot"><svg></svg></div></div>
       </div>
       <details class="tv" id="t-sync"><summary>Show the numbers</summary><div class="scroll"></div></details>
     </div>
 
     <div class="card qpanel" id="r-coh" role="tabpanel" aria-labelledby="q-coh" tabindex="0" hidden>
-      <h3 class="qh">With worse synchronization, each stream leans on its strongest satellite.</h3>
-      <p class="qp">The coherence index is the share of a stream's gain that does not come from its strongest serving satellite, 1 for equal sharing. Under accurate synchronization the weaker satellites carry more of each stream to add coherent gain. As synchronization degrades, LEOFormer concentrates each stream on one satellite and lets the user's own antennas separate the streams. At high power the index is low even with perfect sync, because separating users is then worth more than array gain.</p>
+      <h3 class="qh">With worse synchronization, less of the signal comes from coherent combining.</h3>
+      <p class="qp">The cross-satellite share η is the part of a user's mean desired power that comes from cross terms between its serving satellites, averaged over the users. It does not depend on how the streams are labeled. It falls as the phase error grows, mostly because those cross terms shrink with the phase error, and partly because the precoder shifts desired power to single-satellite terms. The dashed lines show S-WMMSE for comparison.</p>
       <div class="charts">
-        <div class="chart heat" id="x-chi"><h4>Coherence index of LEOFormer</h4><div class="legend"></div><div class="plot"><svg></svg></div></div>
-        <div class="chart" id="x-chil"><h4>Coherence index versus phase error variance</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
+        <div class="chart heat" id="x-chi"><h4>Cross-satellite share η of LEOFormer</h4><div class="legend"></div><div class="plot"><svg></svg></div></div>
+        <div class="chart" id="x-chil"><h4>η versus phase error variance</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
       </div>
     </div>
 
     <div class="card qpanel" id="r-cost" role="tabpanel" aria-labelledby="q-cost" tabindex="0" hidden>
       <h3 class="qh">The rate LEOFormer reaches costs S-WMMSE about fifteen times more.</h3>
-      <p class="qp">Each point is a number of refinement layers (LEOFormer and the unfolded layers alone, 0 to 8) or of iterations (S-WMMSE, up to 200), placed by its complex multiplications per snapshot at 25 dBm. S-WMMSE here already uses the letter's shared-factorization update, which is far cheaper than a standard per-user update with identical iterates. Layers beyond the four LEOFormer was trained with still add a little.</p>
+      <p class="qp">Each point is a number of refinement layers (LEOFormer and the unfolded layers alone, 0 to 8) or of iterations (S-WMMSE, up to 2,000), placed by its complex multiplications per snapshot at 25 dBm. S-WMMSE here already uses the letter's shared-factorization update, which is far cheaper than a standard per-user update with identical iterates. It needs 129 iterations to match LEOFormer and ends only slightly above it after 2,000. Layers beyond the four LEOFormer was trained with bring it closer to that final rate.</p>
       <div class="charts one">
         <div class="chart" id="x-cost"><h4>Sum rate versus complex multiplications</h4><div class="legend"></div><div class="plot"><svg class="tall"></svg><div class="tip" hidden></div></div></div>
       </div>
@@ -261,8 +262,8 @@
     </div>
 
     <div class="card qpanel" id="r-budget" role="tabpanel" aria-labelledby="q-budget" tabindex="0" hidden>
-      <h3 class="qh">S-WMMSE needs most of its budget to catch up.</h3>
-      <p class="qp">The same S-WMMSE run as in the complexity chart, now against its iteration count. It needs about 130 of its 200 iterations to match the four-layer LEOFormer. At higher power it is still climbing when its 200 iterations end. With several times that budget it ends slightly above LEOFormer at 30 dBm and stays below it at 40 dBm.</p>
+      <h3 class="qh">Given enough iterations, S-WMMSE ends slightly above LEOFormer.</h3>
+      <p class="qp">The same S-WMMSE run as in the complexity chart, now against its iteration count. At 25 dBm it needs 129 iterations to match LEOFormer and ends about 1.3% above it after 2,000. At 40 dBm it overtakes LEOFormer after about 2,600 iterations on average and ends about 1% above after 6,000, and about 2.5% above when started from the LEOFormer output. The high-power lead in the power sweep is an effect of the 200-iteration budget.</p>
       <div class="charts one">
         <div class="chart" id="x-budget"><h4>S-WMMSE sum rate versus iterations, 25 dBm</h4><div class="legend"></div><div class="plot"><svg class="tall"></svg><div class="tip" hidden></div></div></div>
       </div>
@@ -270,7 +271,7 @@
 
     <div class="card qpanel" id="r-load" role="tabpanel" aria-labelledby="q-load" tabindex="0" hidden>
       <h3 class="qh">One model for any number of users, also numbers it never saw.</h3>
-      <p class="qp">The model was trained with 20 to 60 users. The shaded loads lie outside that range. LEOFormer stays ahead of the GNN and of the transformer alone at every load, leads S-WMMSE at light load and stays within a small margin of it at heavy load. Both encoders average over their neighbors, which keeps their inputs stable when the number of users changes.</p>
+      <p class="qp">The model was trained with 20 to 60 users. The shaded loads lie outside that range. LEOFormer stays ahead of both GNNs and of the transformer alone at every load, leads S-WMMSE at light load and stays within a small margin of it at heavy load. Both encoders average over their neighbors, which keeps their inputs stable when the number of users changes.</p>
       <div class="charts">
         <div class="chart" id="x-load"><h4>Sum rate versus number of users</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
         <div class="chart" id="x-loadgap"><h4>Sum rate relative to S-WMMSE</h4><div class="legend"></div><div class="plot"><svg></svg><div class="tip" hidden></div></div></div>
@@ -293,7 +294,7 @@
           <a class="pill" href="paper.html">Download the paper (PDF)</a>
         </div>
         <details class="abs"><summary>Abstract</summary>
-          <p>Cooperating low Earth orbit (LEO) satellites form a distributed beamspace array whose precoder must rely on statistical channel state information (sCSI) and tolerate phase errors. We show that the stationary points of the ergodic sum-rate problem pair one regularized inverse per satellite, weighted by interference prices, with a low-dimensional combiner per link. We propose LEOFormer, a heterogeneous graph transformer with interference-aware attention followed by unfolded stochastic weighted minimum mean-square error (WMMSE) layers. LEOFormer outperforms learned and statistical benchmarks, rivals stochastic WMMSE at over an order of magnitude lower complexity, and adapts coherent combining to the phase errors.</p>
+          <p>Precoding for cooperative low Earth orbit satellites with statistical channel knowledge is costly. With asynchronous interference, every stationary point of the ergodic sum rate with positive power multipliers shares one regularized inverse per satellite, weighted by interference prices, with a low-dimensional combiner per link. This structure makes stochastic weighted minimum mean-square error (WMMSE) iterations far cheaper. LEOFormer predicts effective prices and combiners with a graph transformer and refines them with unfolded WMMSE layers. It outperforms closed-form and learned benchmarks, the latter mostly through these layers. At moderate power, stochastic WMMSE needs over ten times more multiplications to match LEOFormer.</p>
         </details>
       </article>
       <article class="card pcard">
@@ -303,22 +304,17 @@
           <a class="pill" href="assets/leoformer_sim.py" download>Download the code (.py)</a>
         </div>
         <div class="code-head"><span class="muted small">Run the simulations</span><button type="button" class="copy" data-copy="cmd">Copy</button></div>
-        <pre id="cmd"><code><span class="l">pip install numpy jax optax
-</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">pool 1600 200</span>
-</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">train</span> <span class="g">--mode gt</span> <span class="g">--L 0 \</span>
-</span><span class="l">  <span class="g">--steps 1500</span> <span class="g">--bs 16</span> <span class="g">--lr 1e-3</span> <span class="g">--out m_gt_L0.pkl</span>
-</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">train</span> <span class="g">--mode gt</span> <span class="g">--L 4 \</span>
-</span><span class="l">  <span class="g">--steps 600</span> <span class="g">--bs 12</span> <span class="g">--lr 3e-4 \</span>
-</span><span class="l">  <span class="g">--init m_gt_L0.pkl</span> <span class="g">--out m_gt_L4.pkl</span>
-</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">bench psweepA</span> <span class="g">5,10,15,20,25</span>
-</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">eval psweep</span>
-</span><span class="l"><span class="g">python leoformer_sim.py</span> <span class="g">figs ../paper</span></span></code></pre>
-        <p class="muted small">The header of the file lists the full pipeline, including the GNN and the unfolded-only baselines and every sweep.</p>
+        <pre id="cmd"><code>pip install numpy jax optax
+python leoformer_sim.py pool 1600 200
+python leoformer_sim.py train --mode gt --L 0 --steps 1500 --bs 16 --lr 1e-3 --out m_gt_L0.pkl
+python leoformer_sim.py train --mode gt --L 4 --steps 600 --bs 12 --lr 3e-4 --init m_gt_L0.pkl --out m_gt_L4.pkl
+python leoformer_sim.py bench psweepA 5,10,15,20,25
+python leoformer_sim.py eval psweep
+python leoformer_sim.py figs ../paper</code></pre>
+        <p class="muted small">The header of the file lists the full pipeline: the GNN and unfolded-only baselines, every sweep, and the revision experiments (long S-WMMSE runs, ablations, timing).</p>
         <div class="code-head"><span class="muted small">Cite</span><button type="button" class="copy" data-copy="bib">Copy</button></div>
         <pre id="bib"><code>@misc{jalali2026leoformer,
-  title  = {{LEOFormer}: Graph Transformer-Empowered
-            Ergodic Beamspace Precoding for
-            Cooperative {LEO} Satellites},
+  title  = {{LEOFormer}: Graph Transformer-Empowered Ergodic Beamspace Precoding for Cooperative {LEO} Satellites},
   author = {Jalali, Jalal and Darabi, Mostafa},
   year   = {2026},
   note   = {Manuscript}

@@ -74,7 +74,7 @@
     const out = { ev, sc };
     for (const [id, f] of [['mrt', LEO.smrt], ['rzf', LEO.srzf]]) {
       const g = LEO.gains(sc, f(sc)), r = LEO.rates(sc, g, ev), c = LEO.coherence(sc, g);
-      out[id] = { r, sum: sum(r), min: Math.min(...r), chi: c.chi, share: c.share };
+      out[id] = { r, sum: sum(r), min: Math.min(...r), chi: LEO.crossShare(sc, g, ev).eta, share: c.share };
     }
     return out;
   }
@@ -103,7 +103,7 @@
       if (it < ITERS) { setTimeout(step, 0); return; }
       const g = LEO.gains(sc, W), r = LEO.rates(sc, g, res.ev), c = LEO.coherence(sc, g);
       hist.push(sum(LEO.rates(sc, g, draws)));
-      res.wm = { r, sum: sum(r), min: Math.min(...r), chi: c.chi, share: c.share, hist, prices: last.prices, mu: last.mu };
+      res.wm = { r, sum: sum(r), min: Math.min(...r), chi: LEO.crossShare(sc, g, res.ev).eta, share: c.share, hist, prices: last.prices, mu: last.mu };
       bar.classList.remove('on');
       let un = 0; for (let k = 0; k < st.K; k++) { let n = 0; for (let i = 0; i < st.S; i++) n += sc.o[i * st.K + k]; if (!n) un++; }
       $('#stats-note').textContent = `${st.S} satellites, ${st.K} users, ${st.P} dBm, ${st.z2.toFixed(1)} rad²${un ? `. ${un} user${un > 1 ? 's get' : ' gets'} no satellite: each satellite serves at most three quarters of the users` : ''}`;
@@ -181,7 +181,7 @@
     $('#stats-tbl tbody').innerHTML = rows.map(([x, r]) => {
       const c = x.id === 'wm' ? `${Charts.sci(cost.wmmse)} (${ITERS} iterations)` : Charts.sci(cost.map);
       if (!r) return `<tr><td><span class="key" style="background:${x.c}"></span>${x.name}</td><td class="num busy" colspan="3">running…</td><td class="num">${c}</td></tr>`;
-      return `<tr><td><span class="key" style="background:${x.c}"></span>${x.name}</td><td class="num${r.sum === best ? ' best' : ''}">${f1(r.sum)} bit/s/Hz</td><td class="num">${r.min.toFixed(2)}</td><td class="num">${r.chi.toFixed(2)}</td><td class="num">${c}</td></tr>`;
+      return `<tr><td><span class="key" style="background:${x.c}"></span>${x.name}</td><td class="num${r.sum === best ? ' best' : ''}">${f1(r.sum)} bit/s/Hz</td><td class="num">${r.min.toFixed(2)}</td><td class="num">${(Math.abs(r.chi) < 0.005 ? 0 : r.chi).toFixed(2)}</td><td class="num">${c}</td></tr>`;
     }).join('');
   }
   function drawClose() {

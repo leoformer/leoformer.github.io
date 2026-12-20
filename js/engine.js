@@ -460,6 +460,27 @@ const LEO = (() => {
     return { chi: cnt ? sum / cnt : 0, per, share };
   }
 
+
+  /** cross-satellite share eta: the part of the mean desired power E||G_k||_F^2 that comes from cross terms between serving satellites, per UT and averaged over UTs (independent of the stream basis) */
+  function crossShare(sc, g, draws) {
+    const { S, K, NR, M } = sc, tot = new Float64Array(K), single = new Float64Array(K);
+    for (const d of draws) for (let k = 0; k < K; k++) {
+      const G = cz(NR * M);
+      for (let s = 0; s < S; s++) {
+        const i0 = s * K + k; if (!sc.o[i0]) continue;
+        const h = d.hb[i0], pr = d.ph[2 * i0], pi = d.ph[2 * i0 + 1], gd = g.gs[s][k];
+        for (let a = 0; a < NR; a++) {
+          const hr = pr * h[2 * a] - pi * h[2 * a + 1], hi = pr * h[2 * a + 1] + pi * h[2 * a];
+          for (let m = 0; m < M; m++) { const re = hr * gd[2 * m] - hi * gd[2 * m + 1], im = hr * gd[2 * m + 1] + hi * gd[2 * m]; G[2 * (a * M + m)] += re; G[2 * (a * M + m) + 1] += im; single[k] += re * re + im * im; }
+        }
+      }
+      for (let i = 0; i < NR * M; i++) tot[k] += G[2 * i] ** 2 + G[2 * i + 1] ** 2;
+    }
+    const per = new Float64Array(K); let sum = 0, n = 0;
+    for (let k = 0; k < K; k++) if (tot[k] > 0) { per[k] = (tot[k] - single[k]) / tot[k]; sum += per[k]; n++; }
+    return { eta: n ? sum / n : 0, per };
+  }
+
   /** complex multiplications of the schemes, counted as in Part 7 of the code (one per complex product, Cholesky-like factorizations) */
   function cost(sc, iters, nw) {
     const { S, B, K, NR, M } = sc;
@@ -468,6 +489,6 @@ const LEO = (() => {
     return { map: mapCost, wmmse: iters * it };
   }
 
-  return { rng, scenario, setPower, setPhase, draw, gains, rates, smrt, srzf, swmmse, wmmseStep, streamInit, anchorPrices, coherence, cost, _t: { cholLogdet, solve, jacobi, topEig } };
+  return { rng, scenario, setPower, setPhase, draw, gains, rates, smrt, srzf, swmmse, wmmseStep, streamInit, anchorPrices, coherence, crossShare, cost, _t: { cholLogdet, solve, jacobi, topEig } };
 })();
 if (typeof module !== 'undefined') module.exports = LEO;

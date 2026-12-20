@@ -14,6 +14,7 @@
     LF: { name: 'LEOFormer, L = 4', c: 'var(--s1)', mk: 'o', w: 2.8 },
     LF0: { name: 'LEOFormer, L = 0', c: 'var(--s7)', mk: 'ring', dash: 'd' },
     GNN: { name: 'GNN', c: 'var(--s6)', mk: 'tri' },
+    GNN4: { name: 'GNN, L = 4', c: 'var(--s5)', mk: 'tri', dash: 'd' },
     UNF: { name: 'Unfolded only', c: 'var(--s4)', mk: 'sq', dash: 'dd' },
     SWMMSE: { name: 'S-WMMSE', c: 'var(--s2)', mk: 'x', w: 2.2 },
     SRZF: { name: 'S-RZF', c: 'var(--s3)', mk: 'sq' },
@@ -28,17 +29,17 @@
   Charts.line($('#pp-rate'), {
     x: { min: 5, max: 45, ticks: p.P, label: 'Power per satellite [dBm]', ...dBm },
     y: rateAxis(0, 1100),
-    series: ['SMRT', 'SRZF', 'UNF', 'GNN', 'SWMMSE', 'LF0', 'LF'].map((id) => ser(id, p.P, p[id])),
+    series: ['SMRT', 'SRZF', 'UNF', 'GNN', 'GNN4', 'SWMMSE', 'LF0', 'LF'].map((id) => ser(id, p.P, p[id])),
   });
   const rel = (a, b) => a.map((v, i) => 100 * (v / b[i] - 1));
   Charts.line($('#pp-gap'), {
     x: { min: 5, max: 45, ticks: p.P, label: 'Power per satellite [dBm]', ...dBm },
     y: pctAxis(-30, 30, 'Relative to S-WMMSE'),
-    series: ['SRZF', 'UNF', 'GNN', 'LF0', 'LF'].map((id) => ser(id, p.P, rel(p[id], p.SWMMSE))),
-    hline: [{ y: 0, label: 'S-WMMSE' }],
+    series: ['SRZF', 'UNF', 'GNN', 'GNN4', 'LF0', 'LF'].map((id) => ser(id, p.P, rel(p[id], p.SWMMSE))),
+    hline: [{ y: 0, label: 'S-WMMSE, 200 iterations' }],
   });
-  tbl($('#pp-table .scroll'), ['Power [dBm]', ...['CB', 'SMRT', 'SRZF', 'UNF', 'GNN', 'SWMMSE', 'LF0', 'LF'].map((id) => ST[id].name)],
-    p.P.map((P, i) => [P, ...['CB', 'SMRT', 'SRZF', 'UNF', 'GNN', 'SWMMSE', 'LF0', 'LF'].map((id) => p[id][i].toFixed(1))]));
+  tbl($('#pp-table .scroll'), ['Power [dBm]', ...['CB', 'SMRT', 'SRZF', 'UNF', 'GNN', 'GNN4', 'SWMMSE', 'LF0', 'LF'].map((id) => ST[id].name)],
+    p.P.map((P, i) => [P, ...['CB', 'SMRT', 'SRZF', 'UNF', 'GNN', 'GNN4', 'SWMMSE', 'LF0', 'LF'].map((id) => p[id][i].toFixed(1))]));
 
   // ------------------------------------------------------------------ Figure 3: phase errors
   const h = D.heat, Z = [...new Set(h.z2)], PW = [...new Set(h.P)];
@@ -64,36 +65,41 @@
   const pct = (v) => `${v > 0 ? '+' : ''}${Charts.minus(+v.toFixed(1))}%`;
   Charts.heat($('#x-gain'), {
     xs: Z, ys: PW, v: (i, j) => at('gain', Z[i], PW[j]), color: (v) => col(DIV, (v + 19.5) / 39), fmt: pct,
+    ring: (i, j) => D.heat_ns.z2.some((z, n) => z === Z[i] && D.heat_ns.P[n] === PW[j]),
     xlabel: 'Phase error variance [rad²]', ylabel: 'Power per satellite [dBm]', xfmt: (v) => v.toFixed(1),
     legend: { min: -19.5, max: 19.5, fmt: pct, label: 'Gain over S-WMMSE' },
   });
-  tbl($('#t-sync .scroll'), ['Phase error [rad²]', 'Power [dBm]', 'LEOFormer', 'S-WMMSE', 'S-RZF', 'Gain over S-WMMSE', 'Coherence index'],
-    h.z2.map((z, i) => [z.toFixed(1), h.P[i], h.LF[i].toFixed(1), h.WM[i].toFixed(1), h.RZF[i].toFixed(1), pct(h.gain[i]), h.ci[i].toFixed(3)]));
+  tbl($('#t-sync .scroll'), ['Phase error [rad²]', 'Power [dBm]', 'LEOFormer', 'S-WMMSE', 'S-RZF', 'Gain over S-WMMSE', '95% interval', 'η LEOFormer', 'η S-WMMSE'],
+    h.z2.map((z, i) => [z.toFixed(1), h.P[i], h.LF[i].toFixed(1), h.WM[i].toFixed(1), h.RZF[i].toFixed(1), pct(h.gain[i]), `${pct(h.glo[i])} to ${pct(h.ghi[i])}`, h.eta[i].toFixed(3), h.etaWM[i].toFixed(3)]));
 
   // coherence index
-  const cis = h.ci, cmin = Math.min(...cis), cmax = Math.max(...cis);
+  const cis = h.eta, cmin = Math.min(...cis), cmax = Math.max(...cis);
   Charts.heat($('#x-chi'), {
-    xs: Z, ys: PW, v: (i, j) => at('ci', Z[i], PW[j]), color: (v) => col(SEQ, (v - cmin) / (cmax - cmin)), fmt: (v) => v.toFixed(2),
+    xs: Z, ys: PW, v: (i, j) => at('eta', Z[i], PW[j]), color: (v) => col(SEQ, (v - cmin) / (cmax - cmin)), fmt: (v) => v.toFixed(2),
     xlabel: 'Phase error variance [rad²]', ylabel: 'Power per satellite [dBm]', xfmt: (v) => v.toFixed(1),
-    legend: { min: cmin, max: cmax, fmt: (v) => v.toFixed(2), label: 'Coherence index' },
+    legend: { min: cmin, max: cmax, fmt: (v) => v.toFixed(2), label: 'Cross-satellite share η' },
   });
   Charts.line($('#x-chil'), {
     x: { min: 0, max: 1.2, ticks: Z, label: 'Phase error variance [rad²]', fmt: (v) => v.toFixed(1), tip: (v) => `${v.toFixed(1)} rad²` },
-    y: { min: 0.22, max: 0.36, label: 'Coherence index', fmt: (v) => v.toFixed(2), tip: (v) => v.toFixed(3), ticks: [0.22, 0.26, 0.30, 0.34] },
-    series: PW.map((P, i) => ({ name: `${P} dBm`, c: PC[i], mk: 'o', xs: Z, ys: Z.map((z) => at('ci', z, P)) })),
+    y: { min: 0, max: 0.2, label: 'Cross-satellite share η', fmt: (v) => v.toFixed(2), tip: (v) => v.toFixed(3), ticks: [0, 0.05, 0.1, 0.15, 0.2] },
+    series: PW.flatMap((P, i) => [
+      { name: `LEOFormer, ${P} dBm`, c: PC[i], mk: 'o', xs: Z, ys: Z.map((z) => at('eta', z, P)) },
+      { name: `S-WMMSE, ${P} dBm`, c: PC[i], mk: 'x', dash: 'd', xs: Z, ys: Z.map((z) => at('etaWM', z, P)), hideLegend: true },
+    ]),
   });
+  $('#x-chil .legend').insertAdjacentHTML('beforeend', '<span><svg width="22" height="12"><line x1="1" x2="21" y1="6" y2="6" style="stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:6 4"/></svg>S-WMMSE (dashed)</span>');
 
   // ------------------------------------------------------------------ Figure 4(a): complexity
   const c = D.cplx;
-  const mult = { log: true, min: 2e6, max: 2e9, label: 'Complex multiplications per snapshot', tip: (v) => Charts.sci(v) };
+  const mult = { log: true, min: 2e6, max: 2e10, label: 'Complex multiplications per snapshot', tip: (v) => Charts.sci(v) };
   Charts.line($('#x-cost'), {
     x: mult, y: rateAxis(380, 540),
     series: [
-      { ...ST.SWMMSE, name: 'S-WMMSE, 0 to 200 iterations', xs: c.wm.f, ys: c.wm.r, mk: 'x' },
+      { ...ST.SWMMSE, name: 'S-WMMSE, 0 to 2,000 iterations', xs: c.wm.f, ys: c.wm.r, mk: 'x' },
       { ...ST.UNF, name: 'Unfolded only, 0 to 8 layers', xs: c.unf.f, ys: c.unf.r },
       { ...ST.LF, name: 'LEOFormer, 0 to 8 layers', xs: c.lf.f, ys: c.lf.r },
     ],
-    hline: [{ y: c.wm.r[c.wm.r.length - 1], label: 'final S-WMMSE' }],
+    hline: [{ y: c.wm.r[c.wm.r.length - 1], label: 'S-WMMSE after 2,000 iterations' }],
   });
   tbl($('#t-cost .scroll'), ['Scheme', 'Layers or iterations', 'Complex multiplications', 'Sum rate [bit/s/Hz]'], [
     ...c.lf.L.map((L, i) => ['LEOFormer', L, Charts.sci(c.lf.f[i]), c.lf.r[i].toFixed(1)]),
@@ -102,18 +108,18 @@
   ]);
   // S-WMMSE budget
   Charts.line($('#x-budget'), {
-    x: { log: true, min: 1, max: 200, ticks: [1, 2, 5, 10, 20, 50, 100, 200], fmt: String, label: 'S-WMMSE iterations (log scale)', tip: (v) => `${v} iterations` },
+    x: { log: true, min: 1, max: 2000, ticks: [1, 3, 10, 30, 100, 300, 1000, 2000], fmt: (v) => v.toLocaleString('en-US'), label: 'S-WMMSE iterations (log scale)', tip: (v) => `${v} iterations` },
     y: rateAxis(380, 540),
     series: [{ ...ST.SWMMSE, xs: c.wm.it.slice(1), ys: c.wm.r.slice(1) }],
-    hline: [{ y: c.lf.r[4], label: 'LEOFormer, L = 4' }, { y: c.lf.r[0], label: 'LEOFormer, L = 0' }, { y: c.wm.r[0], label: 'S-RZF start' }],
+    hline: [{ y: c.lf.r[4], label: 'LEOFormer, L = 4', left: true }, { y: c.lf.r[0], label: 'LEOFormer, L = 0', left: true }, { y: c.wm.r[0], label: 'S-RZF start', left: true }],
   });
 
   // ------------------------------------------------------------------ Figure 4(b): number of users
   const k = D.kgen;
   const kx = { min: 16, max: 64, ticks: k.K, label: 'Number of users', fmt: String, tip: (v) => `${v} users` };
-  Charts.line($('#x-load'), { x: kx, y: rateAxis(100, 750), shade: [[14, 20], [60, 66]], series: ['CB', 'SRZF', 'GNN', 'SWMMSE', 'LF0', 'LF'].map((id) => ser(id, k.K, k[id])) });
-  Charts.line($('#x-loadgap'), { x: kx, y: pctAxis(-8, 3, 'Relative to S-WMMSE'), shade: [[14, 20], [60, 66]], series: ['GNN', 'LF0', 'LF'].map((id) => ser(id, k.K, rel(k[id], k.SWMMSE))), hline: [{ y: 0, label: 'S-WMMSE' }] });
-  tbl($('#t-load .scroll'), ['Users', ...['CB', 'SRZF', 'GNN', 'SWMMSE', 'LF0', 'LF'].map((id) => ST[id].name)], k.K.map((K, i) => [K, ...['CB', 'SRZF', 'GNN', 'SWMMSE', 'LF0', 'LF'].map((id) => k[id][i].toFixed(1))]));
+  Charts.line($('#x-load'), { x: kx, y: rateAxis(100, 750), shade: [[14, 20], [60, 66]], series: ['CB', 'SRZF', 'GNN', 'GNN4', 'SWMMSE', 'LF0', 'LF'].map((id) => ser(id, k.K, k[id])) });
+  Charts.line($('#x-loadgap'), { x: kx, y: pctAxis(-8, 3, 'Relative to S-WMMSE'), shade: [[14, 20], [60, 66]], series: ['GNN', 'GNN4', 'LF0', 'LF'].map((id) => ser(id, k.K, rel(k[id], k.SWMMSE))), hline: [{ y: 0, label: 'S-WMMSE, 200 iterations' }] });
+  tbl($('#t-load .scroll'), ['Users', ...['CB', 'SRZF', 'GNN', 'GNN4', 'SWMMSE', 'LF0', 'LF'].map((id) => ST[id].name), 'LEOFormer vs S-WMMSE, 95% interval'], k.K.map((K, i) => [K, ...['CB', 'SRZF', 'GNN', 'GNN4', 'SWMMSE', 'LF0', 'LF'].map((id) => k[id][i].toFixed(1)), `${k.lo[i].toFixed(2)}% to ${k.hi[i].toFixed(2)}%`]));
 
   // ------------------------------------------------------------------ tabs
   const tabs = [...document.querySelectorAll('.qtabs [role=tab]')];

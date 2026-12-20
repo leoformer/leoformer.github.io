@@ -30,7 +30,7 @@
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 52px; scroll-behavior: smooth; }
+html { scroll-padding-top: 52px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 a { color: var(--acc); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -43,8 +43,7 @@ p { margin: 0 0 1em; }
 .small { font-size: 14px; line-height: 1.45; }
 :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; border-radius: 6px; }
 pre, .scroll { overflow-x: auto; }
-/* pre too, so a code box's lines are spaced by this line height alone (pre's own default font used to add to it) */
-pre, code { font: 13.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { font: 13.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 /* navigation */
 .top { position: sticky; top: 0; z-index: 20; margin-bottom: -52px; background: rgba(0, 0, 0, 0.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); color: #f5f5f7; }
@@ -306,12 +305,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--acc); margin:
 .code-head { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; }
 .copy { min-height: 36px; min-width: 64px; border-radius: 18px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 14px var(--font); cursor: pointer; }
 pre { background: var(--well); border-radius: 12px; padding: 14px 16px; margin: 8px 0 0; }
-#bib { white-space: pre-wrap; overflow-wrap: anywhere; }
-/* the commands: one block per line with a hanging indent, so on a narrow screen a long command wraps inside the box
-   (indented under its start) instead of running out of it, between word groups only; the copied text is unchanged */
-#cmd { white-space: pre-wrap; overflow-wrap: anywhere; }
-#cmd .l { display: block; padding-left: 2ch; text-indent: -2ch; }
-#cmd .g { white-space: nowrap; }   /* an option and its value (--mode gt) never split, nor --mode itself */
+
 
 /* footer, loading */
 .foot { background: var(--alt); border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 14px; }
@@ -425,3 +419,8 @@ a.pwj:hover { color: var(--ink); }
 .barB { fill: var(--s1); }
 .stats .tbl td.best { font-weight: 700; }
 .busy { color: var(--ink2); font-size: 14px; }
+
+/* code blocks: typewriter text, one line per command, scroll sideways instead of wrapping */
+pre { white-space: pre; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+pre code { font: 13px/1.6 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace; white-space: pre; overflow-wrap: normal; word-break: normal; }
+@media (max-width: 640px) { pre code { font-size: 12px; } }
